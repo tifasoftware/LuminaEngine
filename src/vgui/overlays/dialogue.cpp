@@ -1,8 +1,9 @@
 #include "dialogue.h"
 
 #include "entities/TileMap.h"
+#include "sound/soundsystem.h"
 
-Dialogue::Dialogue(Renderer* r, IControllable* p) : Overlay(r, p) {
+Dialogue::Dialogue(Renderer *r, IControllable *p) : Overlay(r, p) {
     text = new RichText();
     characterName = new Text();
     imageBox = new ImageBox();
@@ -29,7 +30,8 @@ Dialogue::~Dialogue() {
     underScore = nullptr;
 }
 
-void Dialogue::DisplayDialogue(const char *t, const char *charName, int textureIndex) {
+void Dialogue::DisplayDialogue(const char *t, const char *charName,
+                               int textureIndex) {
     characterName->SetText(charName);
     text->SetText(t);
 
@@ -54,6 +56,7 @@ void Dialogue::advance() {
 
 void Dialogue::draw() {
     if (!completed) {
+        sndSystem->playSFX(SYSSND_DIALOGUE);
         if (frame % 2 == 0) {
             text->IncrementTrim();
             displayTextLength++;
@@ -64,11 +67,9 @@ void Dialogue::draw() {
             underScore->SetText("-");
         }
     } else {
-
     }
     panel->Render();
-    //text->render(renderer);
+    // text->render(renderer);
 
     // if (completed) underScore->render(renderer);
 }
-

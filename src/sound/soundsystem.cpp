@@ -103,6 +103,12 @@ void SoundSystem::playSFX(SystemSound sound) {
     case SYSSND_UI_HOVER:
         playSFX("hover.wav");
         break;
+    case SYSSND_DIALOGUE:
+        playSFX("dialogue.wav");
+        break;
+    case SYSSND_SYS_DIALOGUE:
+        playSFX("sysdial.wav");
+        break;
     default:
         break;
     }

@@ -2,9 +2,10 @@
 
 #include "entities/TileMap.h"
 
-MessageBox::MessageBox(Renderer* r, IControllable* p) : Overlay(r, p) {
+MessageBox::MessageBox(Renderer *r, IControllable *p) : Overlay(r, p) {
     text = new RichText();
-    panel = new Panel(renderer, 3, r->GetHeight() - 103, r->GetWidth() - 6, 100);
+    panel =
+        new Panel(renderer, 3, r->GetHeight() - 103, r->GetWidth() - 6, 100);
     underScore = new Text();
 
     panel->addElement(text, 2, 2);
@@ -16,8 +17,8 @@ MessageBox::MessageBox(Renderer* r, IControllable* p) : Overlay(r, p) {
 }
 
 MessageBox::~MessageBox() {
-    //delete text;
-    //delete underScore;
+    // delete text;
+    // delete underScore;
 
     panel->destroy();
     delete panel;
@@ -47,6 +48,7 @@ void MessageBox::advance() {
 
 void MessageBox::draw() {
     if (!completed) {
+        // sndSystem->playSFX(SYSSND_SYS_DIALOGUE);
         if (frame % 2 == 0) {
             text->IncrementTrim();
             displayTextLength++;
@@ -57,11 +59,9 @@ void MessageBox::draw() {
             underScore->SetText("-");
         }
     } else {
-
     }
     panel->Render();
-    //text->render(renderer);
+    // text->render(renderer);
 
     // if (completed) underScore->render(renderer);
 }
-
