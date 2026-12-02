@@ -35,9 +35,6 @@ class Menu : public SecondaryActivity {
     MenuClass previousMenu = NO_MENU;
     char luafile[128] = "";
 
-    int clink = -1;
-    int chime = -1;
-
     Panel *panel;
     UIElement *elements[16];
 };

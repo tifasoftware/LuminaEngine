@@ -56,6 +56,7 @@ class TileMap : public IControllable {
     bool loadMap();
 
     Renderer *getRenderer() { return renderer; }
+    SoundSystem *getSoundSystem() { return soundSystem; }
 
     const char *getBGMFile() { return bgm; }
     const char *getSkyboxFile() { return sky; }
@@ -80,6 +81,7 @@ class TileMap : public IControllable {
 
     const char *file;
     Renderer *renderer;
+    SoundSystem *soundSystem;
     int tiles[64][64] = {};
     CollisionType collision[64][64] = {};
     Entity *entities[64] = {};

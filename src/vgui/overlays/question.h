@@ -1,12 +1,12 @@
 #pragma once
-#include <string>
 #include "../button.h"
 #include "../imagebox.h"
-#include "overlay.h"
+#include "../panel.h"
 #include "../rich_text.h"
 #include "../text.h"
-#include "../panel.h"
 #include "game/IControllable.h"
+#include "overlay.h"
+#include <string>
 
 struct Question {
     std::string charName;
@@ -22,8 +22,8 @@ struct Question {
 };
 
 class QuestionBox : public Overlay {
-public:
-    QuestionBox(Renderer* r, IControllable* p);
+  public:
+    QuestionBox(Renderer *r, IControllable *p);
     ~QuestionBox() override;
 
     void SetFont(int font) override {
@@ -36,32 +36,32 @@ public:
     }
     bool IsFontSet() override { return questionText->isFontSet(); }
 
-    void DisplayQuestion(Question* q);
+    void DisplayQuestion(Question *q);
     void draw() override;
 
-    //IControllable
+    // IControllable
     void OnButtonA() override;
-    //void OnButtonLeft() override;
-    //void OnButtonRight() override;
+    // void OnButtonLeft() override;
+    // void OnButtonRight() override;
     void OnButtonUp() override;
     void OnButtonDown() override;
-    void OnQuit() override { parent-> OnQuit(); }
+    void OnQuit() override { parent->OnQuit(); }
 
-private:
-    Panel* panel;
-    Text* characterName;
+  private:
+    Panel *panel;
+    Text *characterName;
 
-    Panel* questionPanel;
-    RichText* questionText;
+    Panel *questionPanel;
+    RichText *questionText;
 
-    Button* answer1;
-    Button* answer2;
-    Button* answer3;
-    Button* answer4;
+    Button *answer1;
+    Button *answer2;
+    Button *answer3;
+    Button *answer4;
 
-    ImageBox* imageBox;
+    ImageBox *imageBox;
 
     int totalAnswers = 0;
 
-    Question* question;
+    Question *question;
 };

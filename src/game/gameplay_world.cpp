@@ -4,7 +4,7 @@
 #include "entities/entity.h"
 
 void GamePlay::WorldStart() {
-    Character* lumina = gps->party->GetPartyMember(0);
+    Character *lumina = gps->party->GetPartyMember(0);
     tm = new TileMap(gps->mapName, gps, lumina, r);
 
     tm->loadMap();
@@ -34,54 +34,53 @@ void GamePlay::WorldStart() {
         scriptEngine->runScript("gamestart.lua", "onCall");
     }
     gps->introShown = true;
-    SDL_BP_SetClearColor(r->getRenderer(),255,0,255);
-
+    SDL_BP_SetClearColor(r->getRenderer(), 255, 0, 255);
 }
 
-void GamePlay::WorldDraw()
-{
-        controller->SendInput();
+void GamePlay::WorldDraw() {
+    controller->SendInput();
 
-        scriptEngine->updateScripts(gps->unpauseScript);
-        gps->unpauseScript = false;
+    scriptEngine->updateScripts(gps->unpauseScript);
+    gps->unpauseScript = false;
 
-        tm->updateMap();
+    tm->updateMap();
 
-        // Clear the screen
-        r->clear();
+    // Clear the screen
+    r->clear();
 
-        tm->drawMap();
+    tm->drawMap();
 
-        if (f->isFading()){
-            f->Render(1.0f / FRAME_RATE);
-        }
+    if (f->isFading()) {
+        f->Render(1.0f / FRAME_RATE);
+    }
 
+    Overlay *overlay = gps->GetOverlay();
+    if (overlay != nullptr) {
+        if (overlay->isEngaged()) {
+            overlay->draw();
+            if (!overlay->getActive()) {
+                controller->Possess(overlay);
+                controller->QueuePawn(tm);
+            }
+        } else
+            gps->unpauseScript = true;
+    }
 
-        Overlay* overlay = gps->GetOverlay();
-        if (overlay != nullptr) {
-            if (overlay->isEngaged()) {
-                overlay->draw();
-                if (!overlay->getActive()) {
-                    controller->Possess(overlay);
-                    controller->QueuePawn(tm);
-                }
-            } else gps->unpauseScript = true;
-        }
-
-#if (defined(PLATFORM_PC) && defined(USER_LIGHTNING)) || defined(PLATFORM_ANDROID)
-        osc->draw();
+#if (defined(PLATFORM_PC) && defined(USER_LIGHTNING)) ||                       \
+    defined(PLATFORM_ANDROID)
+    osc->draw();
 #endif
 
-        r->present();
-        if (gps->wantCallScript) {
-            scriptEngine->runScript(gps->nextScript, "onCall");
-            gps->wantCallScript = false;
-        }
-        if (gps->wantNewState) SwitchState();
+    r->present();
+    if (gps->wantCallScript) {
+        scriptEngine->runScript(gps->nextScript, "onCall");
+        gps->wantCallScript = false;
+    }
+    if (gps->wantNewState)
+        SwitchState();
 }
 
-void GamePlay::WorldExit()
-{
+void GamePlay::WorldExit() {
     gps->inTransition = true;
 
     gps->screenX = tm->getOffsetX();
@@ -89,17 +88,16 @@ void GamePlay::WorldExit()
 
     f->FadeOut(0.5f);
 
-    while (f->isFading())
-    {
+    while (f->isFading()) {
         r->clear();
 
         tm->drawMap();
 
-        if (f->isFading()){
+        if (f->isFading()) {
             f->Render(1.0f / FRAME_RATE);
         }
         // Draw everything on a white background
-        
+
         r->present();
         LuminaUtils::LuminaDelay(REDRAW_DELAY);
     }
@@ -110,9 +108,6 @@ void GamePlay::WorldExit()
     delete scriptEngine;
     delete tm;
     tm = nullptr;
-    
+
     r->unloadAllTextures();
 }
-
-
-

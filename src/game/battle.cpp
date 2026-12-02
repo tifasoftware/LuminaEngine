@@ -129,6 +129,7 @@ Battle::~Battle() {
 
 void Battle::OnButtonA() {
     if (stage == BATTLESTAGE_PARTY_PROMPT) {
+        soundSystem->playSFX(SYSSND_UI_CLICK);
         Button *selB = dynamic_cast<Button *>(actionPanel->focusedElement());
 
         if (selB != nullptr) {
@@ -137,13 +138,13 @@ void Battle::OnButtonA() {
             } else {
 
                 if (selB->CompareTag("attack") == 0) {
-                    actions.push_back(CharacterAction(0, 0));
+                    actions.push_back(CharacterAction(0, 0, 0));
                     nextPartyTurn();
                 } else if (selB->CompareTag("guard") == 0) {
-                    actions.push_back(CharacterAction(1, 0));
+                    actions.push_back(CharacterAction(1, 0, 0));
                     nextPartyTurn();
                 } else {
-                    actions.push_back(CharacterAction(2, 0));
+                    actions.push_back(CharacterAction(2, 0, 0));
                     createSubMenu();
                     stage = BATTLESTAGE_PARTY_SUBPROMPT;
                 }
@@ -154,6 +155,7 @@ void Battle::OnButtonA() {
             }
         }
     } else if (stage == BATTLESTAGE_PARTY_SUBPROMPT) {
+        soundSystem->playSFX(SYSSND_UI_CLICK);
         Button *selB = dynamic_cast<Button *>(subMenuPanel->focusedElement());
 
         if (selB != nullptr) {
@@ -189,16 +191,12 @@ void Battle::OnButtonB() {
 }
 
 void Battle::OnButtonUp() {
-    if (stage == BATTLESTAGE_PARTY_PROMPT) {
-        if (actionPanel->focusedElement() != nullptr) {
-            actionPanel->focusedElement()->giveFocusUp();
-            // soundSystem->playSFX(clink);
-        }
-    } else if (stage == BATTLESTAGE_PARTY_SUBPROMPT) {
-        if (subMenuPanel->focusedElement() != nullptr) {
-            subMenuPanel->focusedElement()->giveFocusUp();
-            // soundSystem->playSFX(clink);
-        }
+    Panel *fP = getFocusedPanel();
+
+    if (fP->focusedElement() != nullptr) {
+        soundSystem->playSFX(SYSSND_UI_HOVER);
+        fP->focusedElement()->giveFocusUp();
+        // soundSystem->playSFX(clink);
     }
 }
 
@@ -207,16 +205,12 @@ void Battle::OnButtonLeft() {}
 void Battle::OnButtonRight() {}
 
 void Battle::OnButtonDown() {
-    if (stage == BATTLESTAGE_PARTY_PROMPT) {
-        if (actionPanel->focusedElement() != nullptr) {
-            actionPanel->focusedElement()->giveFocusDown();
-            // soundSystem->playSFX(clink);
-        }
-    } else if (stage == BATTLESTAGE_PARTY_SUBPROMPT) {
-        if (subMenuPanel->focusedElement() != nullptr) {
-            subMenuPanel->focusedElement()->giveFocusDown();
-            // soundSystem->playSFX(clink);
-        }
+    Panel *fP = getFocusedPanel();
+
+    if (fP->focusedElement() != nullptr) {
+        soundSystem->playSFX(SYSSND_UI_HOVER);
+        fP->focusedElement()->giveFocusDown();
+        // soundSystem->playSFX(clink);
     }
 }
 
@@ -366,7 +360,7 @@ void Battle::nextPartyTurn() {
 
     while (turn < party_size && party->GetPartyMember(turn)->GetHealth() <= 0) {
         if (stage == BATTLESTAGE_PARTY_PROMPT)
-            actions.push_back(CharacterAction(255, 0));
+            actions.push_back(CharacterAction(255, 0, 0));
         turn++;
     }
 
@@ -394,4 +388,10 @@ bool Battle::isPartyAlive() {
     }
 
     return false;
+}
+
+Panel *Battle::getFocusedPanel() {
+    if (stage == BATTLESTAGE_PARTY_SUBPROMPT)
+        return subMenuPanel;
+    return actionPanel;
 }

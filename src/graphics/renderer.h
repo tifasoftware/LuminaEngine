@@ -6,6 +6,8 @@
 #include <platform/platform.h>
 #include <platform/universalsdl.h>
 
+#include <sound/soundsystem.h>
+
 #include "formats/ltl/ltl.h"
 
 // MAX_TEXTURES
@@ -67,6 +69,9 @@ class Renderer {
     int GetWidth() { return width; }
     int GetHeight() { return height; }
 
+    SoundSystem *GetSoundSystem() { return sndSystem; }
+    void BindSoundSystem(SoundSystem *snd) { sndSystem = snd; }
+
   private:
     SDL_Renderer *sdl_r;
 
@@ -78,6 +83,8 @@ class Renderer {
     Texture m_fonts[MAX_FONTS];
     int m_texture_count = 0;
     int firstOpenSlot();
+
+    SoundSystem *sndSystem;
 
     int width;
     int height;

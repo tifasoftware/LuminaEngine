@@ -4,20 +4,22 @@
 #include "../vgui/overlays/messagebox.h"
 
 void LuminaLibrary::DisplayMessageBox(std::string message) {
-    MessageBox* mb = new MessageBox(tm->getRenderer(), tm);
+    MessageBox *mb = new MessageBox(tm->getRenderer(), tm);
     gps->DispatchOverlay(mb);
     mb->DisplayDialogue(message.c_str());
 }
 
-void LuminaLibrary::DisplayDialogue(std::string dialogueText, std::string characterName, int characterProfile) {
-    Dialogue* dialogue = new Dialogue(tm->getRenderer(), tm);
+void LuminaLibrary::DisplayDialogue(std::string dialogueText,
+                                    std::string characterName,
+                                    int characterProfile) {
+    Dialogue *dialogue = new Dialogue(tm->getRenderer(), tm);
     gps->DispatchOverlay(dialogue);
-    dialogue->DisplayDialogue(dialogueText.c_str(), characterName.c_str(), characterProfile);
+    dialogue->DisplayDialogue(dialogueText.c_str(), characterName.c_str(),
+                              characterProfile);
 }
 
-void LuminaLibrary::DisplayQuestion(Question* q)
-{
-    QuestionBox* qb = new QuestionBox(tm->getRenderer(), tm);
+void LuminaLibrary::DisplayQuestion(Question *q) {
+    QuestionBox *qb = new QuestionBox(tm->getRenderer(), tm);
     gps->DispatchOverlay(qb);
     qb->DisplayQuestion(q);
 }
@@ -43,8 +45,9 @@ int LuminaLibrary::l_DisplayDialogue(lua_State *L) {
     return lua_yield(L, 2);
 }
 
-int LuminaLibrary::l_DisplayQuestionFinished(lua_State *L, int status, lua_KContext ctx) {
-    Question* q = reinterpret_cast<Question*>(ctx);
+int LuminaLibrary::l_DisplayQuestionFinished(lua_State *L, int status,
+                                             lua_KContext ctx) {
+    Question *q = reinterpret_cast<Question *>(ctx);
     lua_pushinteger(L, q->returnAnswer);
 
     delete q;
@@ -52,7 +55,7 @@ int LuminaLibrary::l_DisplayQuestionFinished(lua_State *L, int status, lua_KCont
 }
 
 int LuminaLibrary::l_DisplayQuestion(lua_State *L) {
-    Question* q = new Question();
+    Question *q = new Question();
     q->questionText = lua_tostring(L, 1);
     q->charName = lua_tostring(L, 2);
     q->textureIndex = lua_tonumber(L, 3);
@@ -81,5 +84,6 @@ int LuminaLibrary::l_DisplayQuestion(lua_State *L) {
 
     lua_pushstring(L, "pause");
     lua_pushnumber(L, 0.0f);
-    return lua_yieldk(L, 2, reinterpret_cast<lua_KContext>(q), l_DisplayQuestionFinished);
+    return lua_yieldk(L, 2, reinterpret_cast<lua_KContext>(q),
+                      l_DisplayQuestionFinished);
 }

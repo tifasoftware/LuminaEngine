@@ -4,8 +4,7 @@
 
 #include "common/utils.h"
 
-SoundSystem::SoundSystem()
-{
+SoundSystem::SoundSystem() {
 #ifdef PLATFORM_DREAMCAST
     Mix_OpenAudio(44100, AUDIO_S16LSB, 2, 2048);
 #elif defined(PLATFORM_PSP) || defined(PLATFORM_3DS)
@@ -17,18 +16,17 @@ SoundSystem::SoundSystem()
     for (int i = 0; i < MAX_SFX; i++) {
         sfxBank[i] = nullptr;
     }
+
+    strncpy(lastSound, "", 64);
 }
 
-void SoundSystem::shutdown()
-{
+void SoundSystem::shutdown() {
     stopMusic();
     Mix_CloseAudio();
 }
 
-void SoundSystem::startMusic(const char* file)
-{
-    if (musicLoaded)
-    {
+void SoundSystem::startMusic(const char *file) {
+    if (musicLoaded) {
         stopMusic();
     }
     bgm = Mix_LoadMUS(LuminaUtils::osPath(file).c_str());
@@ -37,48 +35,35 @@ void SoundSystem::startMusic(const char* file)
     musicLoaded = true;
 }
 
-void SoundSystem::stopMusic()
-{
-    if (musicLoaded)
-    {
+void SoundSystem::stopMusic() {
+    if (musicLoaded) {
         Mix_HaltMusic();
         Mix_FreeMusic(bgm);
         musicLoaded = false;
     }
 }
 
-int SoundSystem::firstOpenSlot()
-{
-    for (int i = 0; i < MAX_SFX; i++)
-    {
-        if (sfxBank[i] == nullptr)
-        {
-            return i;
-        }
+int SoundSystem::loadSFX(const char *file) {
+    if (sfxCount >= MAX_SFX) {
+        sfxCount = 0;
     }
-    return -1;
-}
 
-int SoundSystem::loadSFX(const char* file)
-{
-    int slot = firstOpenSlot();
+    unloadSFX(sfxCount);
 
-    Mix_Chunk* newSnd = Mix_LoadWAV(file);
+    Mix_Chunk *newSnd = Mix_LoadWAV(file);
 
     if (newSnd == nullptr) {
-        sfxBank[slot] = nullptr;
+        sfxBank[sfxCount] = nullptr;
         return -1;
     }
 
-    sfxBank[slot] = newSnd;
+    sfxBank[sfxCount] = newSnd;
 
-    return slot;
+    return sfxCount++;
 }
 
-bool SoundSystem::unloadSFX(int index)
-{
-    if (sfxBank[index] == nullptr)
-    {
+bool SoundSystem::unloadSFX(int index) {
+    if (sfxBank[index] == nullptr) {
         return false;
     }
     Mix_FreeChunk(sfxBank[index]);
@@ -86,20 +71,39 @@ bool SoundSystem::unloadSFX(int index)
     return true;
 }
 
-bool SoundSystem::unloadAllSFX()
-{
-    for (int i = 0; i < MAX_SFX; i++)
-    {
+bool SoundSystem::unloadAllSFX() {
+    for (int i = 0; i < MAX_SFX; i++) {
         unloadSFX(i);
     }
     return true;
 }
 
-void SoundSystem::playSFX(int index)
-{
-    if (index == -1) return;
-    if (sfxBank[index] != nullptr)
-    {
+void SoundSystem::playSFX(int index) {
+    if (index == -1)
+        return;
+    if (sfxBank[index] != nullptr) {
         Mix_PlayChannel(-1, sfxBank[index], 0);
+    }
+}
+
+void SoundSystem::playSFX(const char *file) {
+    int slot = sfxCount - 1;
+    if (strcmp(lastSound, file) != 0) {
+        slot = loadSFX(file);
+        strncpy(lastSound, file, 64);
+    }
+    playSFX(slot);
+}
+
+void SoundSystem::playSFX(SystemSound sound) {
+    switch (sound) {
+    case SYSSND_UI_CLICK:
+        playSFX("select.wav");
+        break;
+    case SYSSND_UI_HOVER:
+        playSFX("hover.wav");
+        break;
+    default:
+        break;
     }
 }

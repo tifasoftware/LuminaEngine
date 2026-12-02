@@ -6,8 +6,6 @@ Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
         elements[i] = nullptr;
     }
 
-    clink = snd->loadSFX("hover.wav");
-    chime = snd->loadSFX("select.wav");
     panel = new Panel(r, 300, 200);
 
     switch (mc) {
@@ -61,9 +59,6 @@ Menu::Menu(MenuClass mc, char const *lua, Renderer *r, SoundSystem *snd,
         for (int i = 0; i < 16; i++) {
             elements[i] = nullptr;
         }
-
-        clink = snd->loadSFX("hover.wav");
-        chime = snd->loadSFX("select.wav");
         panel = new Panel(r, 300, 200);
     } else {
         Menu(mc, r, snd, gps);
@@ -78,7 +73,7 @@ Menu::~Menu() {
 void Menu::render() { panel->Render(); }
 
 void Menu::OnButtonStart() {
-    soundSystem->playSFX(chime);
+    soundSystem->playSFX(SYSSND_UI_CLICK);
     gps->RequestSwitchState(WORLD);
 }
 
@@ -87,10 +82,10 @@ void Menu::OnButtonA() {
 
     if (selB != nullptr) {
         if (selB->CompareTag("resume") == 0) {
-            soundSystem->playSFX(chime);
+            soundSystem->playSFX(SYSSND_UI_CLICK);
             gps->RequestSwitchState(WORLD);
         } else if (selB->CompareTag("quit") == 0) {
-            soundSystem->playSFX(chime);
+            soundSystem->playSFX(SYSSND_UI_CLICK);
             gps->RequestSwitchState(EXIT);
         }
     }
@@ -101,14 +96,14 @@ void Menu::OnButtonB() { OnButtonStart(); }
 void Menu::OnButtonUp() {
     if (panel->focusedElement() != nullptr) {
         if (panel->focusedElement()->giveFocusUp())
-            soundSystem->playSFX(clink);
+            soundSystem->playSFX(SYSSND_UI_HOVER);
     }
 }
 
 void Menu::OnButtonDown() {
     if (panel->focusedElement() != nullptr) {
         if (panel->focusedElement()->giveFocusDown())
-            soundSystem->playSFX(clink);
+            soundSystem->playSFX(SYSSND_UI_HOVER);
     }
 }
 

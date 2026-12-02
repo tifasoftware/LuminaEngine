@@ -10,6 +10,7 @@
 enum BattleStage : uint8_t {
     BATTLESTAGE_PARTY_PROMPT,
     BATTLESTAGE_PARTY_SUBPROMPT,
+    BATTLESTAGE_PARTY_TARGETSELECTION,
     BATTLESTAGE_PARTY_RUNATTACKS,
     BATTLESTAGE_WIN_INITMESSAGE,
     BATTLESTAGE_WIN_IDLEMESSAGE,
@@ -25,12 +26,14 @@ enum BattleStage : uint8_t {
 };
 
 struct CharacterAction {
-    CharacterAction(int a, int m) {
+    CharacterAction(int a, int t, int m) {
         action = a;
+        target = t;
         modifier = m;
     }
 
     uint8_t action;
+    uint8_t target;
     uint8_t modifier;
 };
 
@@ -65,6 +68,8 @@ class Battle : public SecondaryActivity {
 
     Monster *monster;
     BatCounter *monster_health;
+    std::vector<Monster *> monsters;
+    std::vector<BatCounter *> mon_hbs;
 
     uint8_t turn = 0;
 
@@ -77,4 +82,5 @@ class Battle : public SecondaryActivity {
     bool isPartyAlive();
 
     void createSubMenu();
+    Panel *getFocusedPanel();
 };
