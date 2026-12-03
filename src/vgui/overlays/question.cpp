@@ -93,13 +93,13 @@ void QuestionBox::OnButtonA() {
 
     if (selB != nullptr) {
         sndSystem->playSFX(SYSSND_UI_CLICK);
-        if (selB->GetTag() == "a1")
+        if (selB->CompareTag("a1") == 0)
             question->returnAnswer = 1;
-        else if (selB->GetTag() == "a2")
+        else if (selB->CompareTag("a2") == 0)
             question->returnAnswer = 2;
-        else if (selB->GetTag() == "a3")
+        else if (selB->CompareTag("a3") == 0)
             question->returnAnswer = 3;
-        else if (selB->GetTag() == "a4")
+        else if (selB->CompareTag("a4") == 0)
             question->returnAnswer = 4;
     }
 
