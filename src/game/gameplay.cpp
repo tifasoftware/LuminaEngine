@@ -6,6 +6,10 @@
 #include "3ds.h"
 #endif
 
+#ifdef PLATFORM_PC
+#include <platform/pc/args.h>
+#endif
+
 #ifdef PLATFORM_PS2
 #include <platform/ps2.h>
 #endif
@@ -93,7 +97,19 @@ GamePlay::GamePlay() {
 
     strncpy(gps->lastMapName, "start", sizeof(gps->lastMapName) - 1);
     gps->newMap = true;
-    WorldStart();
+
+#ifdef PLATFORM_PC
+    if (CurrentArguments::args->autoStartGameEnabled()) {
+        gps->gameState = WORLD;
+        gps->newGameState = WORLD;
+        WorldStart();
+    } else {
+        gps->activeMenu = MAIN_MENU;
+        MenuStart();
+    }
+#else
+
+#endif
 }
 
 void GamePlay::Exit() {

@@ -35,8 +35,8 @@ class GamePlayState {
     int SaveToFile(const char *file);
     void ResetGame();
 
-    GameState gameState = WORLD;
-    GameState newGameState = WORLD;
+    GameState gameState = MENU;
+    GameState newGameState = MENU;
     bool wantNewState = false;
     bool inTransition = true;
     bool wantCallScript = false;

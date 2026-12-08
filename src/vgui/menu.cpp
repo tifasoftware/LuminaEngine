@@ -9,8 +9,24 @@ Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
     panel = new Panel(r, 300, 200);
 
     switch (mc) {
-    case MAIN_MENU:
+    case MAIN_MENU: {
+        Text *t1 = new Text("Lumina Engine Demo", SYSTEX_FONT_BOLD);
+        Button *b1 = new Button("New Game", "resume", SYSTEX_FONT_REG);
+        Button *b2 = new Button("Quit", "quit", SYSTEX_FONT_REG);
+
+        b1->addLowerElement(b2);
+        b2->addUpperElement(b1);
+
+        panel->addElement(t1, 4, 4);
+        panel->addElement(b1, 4, 34);
+        panel->addElement(b2, 4, 54);
+
+        b1->startFocus();
+
+        elements[0] = b1;
+        elements[1] = b2;
         break;
+    }
     case PAUSE_MENU: {
         Button *b1 = new Button("Resume", "resume", SYSTEX_FONT_REG);
         Button *b2 = new Button("Quit", "quit", SYSTEX_FONT_REG);

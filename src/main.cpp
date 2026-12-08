@@ -1,17 +1,21 @@
+#include <cstdio>
 #include <platform/platform.h>
 #include <platform/universalsdl.h>
 #include <string>
-#include <cstdio>
 
 #ifdef PLATFORM_PSP
-#include <pspkernel.h>
 #include <pspdisplay.h>
+#include <pspkernel.h>
 #endif
 #include "lumina.h"
 
+#ifdef PLATFORM_PC
+#include <platform/pc/args.h>
+#endif
+
 #ifdef PLATFORM_OSX
-#include <unistd.h>
 #include <limits.h>
+#include <unistd.h>
 #endif
 
 #ifdef PLATFORM_3DS
@@ -23,8 +27,7 @@
 KOS_INIT_FLAGS(INIT_DEFAULT);
 #endif
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
 #ifdef PLATFORM_DREAMCAST
     printf("Hello Lumina\n");
     SDL_SetHint(SDL_HINT_DC_VIDEO_MODE, "SDL_DC_OPENGL_VIDEO");
@@ -35,18 +38,30 @@ int main(int argc, char *argv[])
 #endif
 
 #ifdef PLATFORM_PSP
-    //freopen("ms0:/log.txt", "w", stdout);
-    //setvbuf(stdout, NULL, _IONBF, 0); // unbuffered
-    //freopen("ms0:/err.txt", "w", stderr);
+    // freopen("ms0:/log.txt", "w", stdout);
+    // setvbuf(stdout, NULL, _IONBF, 0); // unbuffered
+    // freopen("ms0:/err.txt", "w", stderr);
 #endif
+
+#ifdef PLATFORM_PC
+    CurrentArguments::InitArgs();
+    if (argc >= 2 && strcmp(argv[1], "--autostart") == 0)
+        CurrentArguments::args->enableAutoStartGame();
+
+    if (CurrentArguments::args->autoStartGameEnabled())
+        printf("Auto Start Enabled\n");
+#endif
+
     auto gp = new GamePlay();
 
 #ifdef PLATFORM_3DS
     aptSetSleepAllowed(true);
 
     aptHookCookie hookCookie;
-    aptHook(&hookCookie, [](APT_HookType hook, void*) {
-        switch (hook) {
+    aptHook(
+        &hookCookie,
+        [](APT_HookType hook, void *) {
+            switch (hook) {
             case APTHOOK_ONSLEEP:
                 Mix_PauseMusic();
                 Mix_Pause(-1);
@@ -57,8 +72,9 @@ int main(int argc, char *argv[])
                 break;
             default:
                 break;
-        }
-    }, nullptr);
+            }
+        },
+        nullptr);
 
     while (gp->gameRunning() && aptMainLoop()) {
         if (aptShouldClose()) {
@@ -84,5 +100,3 @@ int main(int argc, char *argv[])
 
     return 0;
 }
-
-
