@@ -32,8 +32,9 @@ class Menu : public SecondaryActivity {
     void OnButtonRight() override;
 
   private:
-    MenuClass previousMenu = NO_MENU;
     char luafile[128] = "";
+
+    int getSlotFromTag(Button *btn);
 
     Panel *panel;
     UIElement *elements[16];

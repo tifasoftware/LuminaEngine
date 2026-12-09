@@ -22,6 +22,8 @@ enum GameState : uint8_t { WORLD, BATTLE, CINEMATIC, MENU, EXIT, TRANSITION };
 enum MenuClass : uint8_t {
     MAIN_MENU,
     PAUSE_MENU,
+    MENU_SAVE_GAME,
+    MENU_LOAD_GAME,
     LUA_MENU,
     DEFEAT_MENU,
     NO_MENU,

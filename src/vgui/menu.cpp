@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "common/types.h"
 
 Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
     : SecondaryActivity(r, snd, gps) {
@@ -10,40 +11,84 @@ Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
 
     switch (mc) {
     case MAIN_MENU: {
+        gps->prevMenu = NO_MENU;
         Text *t1 = new Text("Lumina Engine Demo", SYSTEX_FONT_BOLD);
         Button *b1 = new Button("New Game", "resume", SYSTEX_FONT_REG);
-        Button *b2 = new Button("Quit", "quit", SYSTEX_FONT_REG);
+        Button *b2 = new Button("Load Game", "load_game", SYSTEX_FONT_REG);
+        Button *b3 = new Button("Quit Game", "quit", SYSTEX_FONT_REG);
 
         b1->addLowerElement(b2);
+
         b2->addUpperElement(b1);
+        b2->addLowerElement(b3);
+
+        b3->addUpperElement(b2);
 
         panel->addElement(t1, 4, 4);
         panel->addElement(b1, 4, 34);
         panel->addElement(b2, 4, 54);
+        panel->addElement(b3, 4, 74);
 
         b1->startFocus();
-
-        elements[0] = b1;
-        elements[1] = b2;
         break;
     }
     case PAUSE_MENU: {
+        gps->prevMenu = NO_MENU_RETURNTOWORLD;
         Button *b1 = new Button("Resume", "resume", SYSTEX_FONT_REG);
-        Button *b2 = new Button("Quit", "quit", SYSTEX_FONT_REG);
+        Button *b2 = new Button("Save Game", "save_game", SYSTEX_FONT_REG);
+        Button *b3 = new Button("Quit Game", "quit", SYSTEX_FONT_REG);
 
         b1->addLowerElement(b2);
+
         b2->addUpperElement(b1);
+        b2->addLowerElement(b3);
+
+        b3->addUpperElement(b2);
 
         panel->addElement(b1, 4, 4);
         panel->addElement(b2, 4, 24);
+        panel->addElement(b3, 4, 44);
 
         b1->startFocus();
+        break;
+    }
+    case MENU_LOAD_GAME:
+    case MENU_SAVE_GAME: {
+        Button *b1 = new Button("Slot 1", "slot1", SYSTEX_FONT_REG);
+        Button *b2 = new Button("Slot 2", "slot2", SYSTEX_FONT_REG);
+        Button *b3 = new Button("Slot 3", "slot3", SYSTEX_FONT_REG);
+        Button *b4 = new Button("Slot 4", "slot4", SYSTEX_FONT_REG);
+        Button *b5 = new Button("Slot 5", "slot5", SYSTEX_FONT_REG);
+        Button *bc = new Button("Cancel", "cancel", SYSTEX_FONT_REG);
 
-        elements[0] = b1;
-        elements[1] = b2;
+        b1->addLowerElement(b2);
+
+        b2->addLowerElement(b3);
+        b2->addUpperElement(b1);
+
+        b3->addLowerElement(b4);
+        b3->addUpperElement(b2);
+
+        b4->addLowerElement(b5);
+        b4->addUpperElement(b3);
+
+        b5->addLowerElement(bc);
+        b5->addUpperElement(b4);
+
+        bc->addUpperElement(b5);
+
+        panel->addElement(b1, 4, 4);
+        panel->addElement(b2, 4, 24);
+        panel->addElement(b3, 4, 44);
+        panel->addElement(b4, 4, 64);
+        panel->addElement(b5, 4, 84);
+        panel->addElement(bc, 4, 104);
+
+        b1->startFocus();
         break;
     }
     case DEFEAT_MENU: {
+        gps->prevMenu = NO_MENU;
         Text *t1 = new Text("Game Over", SYSTEX_FONT_BOLD);
         Button *b1 = new Button("Restart", "restart", SYSTEX_FONT_REG);
         Button *b2 = new Button("Quit", "quit", SYSTEX_FONT_REG);
@@ -56,9 +101,6 @@ Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
         panel->addElement(b2, 4, 54);
 
         b1->startFocus();
-
-        elements[0] = b1;
-        elements[1] = b2;
         break;
     }
     case LUA_MENU:
@@ -88,26 +130,51 @@ Menu::~Menu() {
 
 void Menu::render() { panel->Render(); }
 
-void Menu::OnButtonStart() {
-    soundSystem->playSFX(SYSSND_UI_CLICK);
-    gps->RequestSwitchState(WORLD);
-}
+void Menu::OnButtonStart() {}
 
 void Menu::OnButtonA() {
     Button *selB = dynamic_cast<Button *>(panel->focusedElement());
 
     if (selB != nullptr) {
-        if (selB->CompareTag("resume") == 0) {
-            soundSystem->playSFX(SYSSND_UI_CLICK);
-            gps->RequestSwitchState(WORLD);
-        } else if (selB->CompareTag("quit") == 0) {
-            soundSystem->playSFX(SYSSND_UI_CLICK);
-            gps->RequestSwitchState(EXIT);
+        soundSystem->playSFX(SYSSND_UI_CLICK);
+
+        switch (gps->activeMenu) {
+        case MENU_LOAD_GAME: {
+            int slot = getSlotFromTag(selB);
+            gps->RequestStartMenu(gps->prevMenu);
+            break;
+        }
+        case MENU_SAVE_GAME: {
+            int slot = getSlotFromTag(selB);
+            gps->RequestStartMenu(gps->prevMenu);
+            break;
+        }
+        default:
+            if (selB->CompareTag("resume") == 0) {
+                gps->RequestSwitchState(WORLD);
+            } else if (selB->CompareTag("cancel") == 0) {
+                gps->RequestStartMenu(gps->prevMenu);
+            } else if (selB->CompareTag("save_game") == 0) {
+                gps->prevMenu = gps->activeMenu;
+                gps->RequestStartMenu(MENU_SAVE_GAME);
+            } else if (selB->CompareTag("load_game") == 0) {
+                gps->prevMenu = gps->activeMenu;
+                gps->RequestStartMenu(MENU_LOAD_GAME);
+            } else if (selB->CompareTag("quit") == 0) {
+                gps->RequestSwitchState(EXIT);
+            }
+            break;
         }
     }
 }
 
-void Menu::OnButtonB() { OnButtonStart(); }
+void Menu::OnButtonB() {
+    if (gps->prevMenu != gps->activeMenu && gps->prevMenu != NO_MENU &&
+        gps->prevMenu != NO_MENU_RETURNTOWORLD) {
+        // TODO add cancel sound effect
+        gps->RequestStartMenu(gps->prevMenu);
+    }
+}
 
 void Menu::OnButtonUp() {
     if (panel->focusedElement() != nullptr) {
@@ -126,3 +193,18 @@ void Menu::OnButtonDown() {
 void Menu::OnButtonLeft() {}
 
 void Menu::OnButtonRight() {}
+
+int Menu::getSlotFromTag(Button *btn) {
+    if (btn->CompareTag("slot1") == 0)
+        return 1;
+    if (btn->CompareTag("slot2") == 0)
+        return 2;
+    if (btn->CompareTag("slot3") == 0)
+        return 3;
+    if (btn->CompareTag("slot4") == 0)
+        return 4;
+    if (btn->CompareTag("slot5") == 0)
+        return 5;
+
+    return -1;
+}

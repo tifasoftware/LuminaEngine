@@ -49,6 +49,7 @@ class GamePlayState {
     char music[64] = "bgm0.ogg";
 
     MenuClass activeMenu = PAUSE_MENU;
+    MenuClass prevMenu = MAIN_MENU;
 
     Overlay *overlay;
 
