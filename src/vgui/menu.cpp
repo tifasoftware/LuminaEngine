@@ -1,5 +1,6 @@
 #include "menu.h"
 #include "common/types.h"
+#include "sound/soundsystem.h"
 
 Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
     : SecondaryActivity(r, snd, gps) {
@@ -139,6 +140,9 @@ void Menu::OnButtonA() {
         if (gps->activeMenu == MAIN_MENU || gps->activeMenu == PAUSE_MENU)
             soundSystem->playSFX(SYSSND_UI_CLICK);
 
+        if (gps->activeMenu == DEFEAT_MENU)
+            soundSystem->playSFX(SYSSND_UI_SAVELOAD);
+
         if (selB->CompareTag("resume") == 0) {
             gps->RequestSwitchState(WORLD);
         } else if (selB->CompareTag("cancel") == 0) {
@@ -151,6 +155,8 @@ void Menu::OnButtonA() {
             gps->RequestStartMenu(MENU_LOAD_GAME);
         } else if (selB->CompareTag("quit") == 0) {
             gps->RequestSwitchState(EXIT);
+        } else if (selB->CompareTag("restart") == 0) {
+            gps->ResetGame();
         } else {
             switch (gps->activeMenu) {
             case MENU_LOAD_GAME: {

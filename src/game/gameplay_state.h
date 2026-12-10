@@ -36,6 +36,7 @@ class GamePlayState {
     int SaveToFile(const char *file);
     int SaveToFile(int slot);
     void ResetGame();
+    void InitGame();
 
     GameState gameState = MENU;
     GameState newGameState = MENU;

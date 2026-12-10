@@ -118,3 +118,30 @@ int GamePlayState::LoadFromFile(int slot) {
 int GamePlayState::SaveToFile(int slot) {
     return SaveToFile(LuminaUtils::saveSlotPath(slot).c_str());
 }
+
+void GamePlayState::ResetGame() {
+
+    if (overlay != nullptr)
+        delete overlay;
+    if (party != nullptr)
+        delete party;
+
+    overlay = nullptr;
+
+    party = new Party();
+
+    InitGame();
+}
+
+void GamePlayState::InitGame() {
+    RequestChangeMusic("bgm0.ogg");
+
+    newMap = true;
+    introShown = false;
+
+    strncpy(lastMapName, "start", 63); // copy current into last
+    strncpy(mapName, "scrolltest.lmap", 63);
+    strncpy(nextScript, "", 63);
+
+    RequestStartMenu(MAIN_MENU);
+}
