@@ -21,6 +21,7 @@ SoundSystem::SoundSystem() {
 }
 
 void SoundSystem::shutdown() {
+    unloadAllSFX();
     stopMusic();
     Mix_CloseAudio();
 }

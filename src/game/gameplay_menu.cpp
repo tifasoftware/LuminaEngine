@@ -79,7 +79,7 @@ void GamePlay::MenuExit() {
         LuminaUtils::LuminaDelay(REDRAW_DELAY);
     }
 
-    snd->unloadAllSFX();
+    // snd->unloadAllSFX();
     r->unloadAllTextures();
 
     delete sec_act;
