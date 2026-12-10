@@ -32,7 +32,9 @@ class GamePlayState {
     Overlay *GetOverlay() { return overlay; }
 
     int LoadFromFile(const char *file);
+    int LoadFromFile(int slot);
     int SaveToFile(const char *file);
+    int SaveToFile(int slot);
     void ResetGame();
 
     GameState gameState = MENU;

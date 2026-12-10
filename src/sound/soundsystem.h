@@ -7,6 +7,9 @@ static const int MAX_SFX = 8;
 enum SystemSound : uint8_t {
     SYSSND_UI_HOVER,
     SYSSND_UI_CLICK,
+    SYSSND_UI_BACK,
+    SYSSND_UI_SAVELOAD,
+    SYSSND_UI_ERROR,
     SYSSND_DIALOGUE,
     SYSSND_SYS_DIALOGUE
 };

@@ -1,13 +1,12 @@
 #include "utils.h"
 
-#include <string>
-#include <unistd.h>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <platform/platform.h>
 #include <platform/universalsdl.h>
-
+#include <string>
+#include <unistd.h>
 
 #ifdef PLATFORM_OSX
 #include <mach-o/dyld.h>
@@ -24,33 +23,44 @@
 #include "graphics/renderer.h"
 
 Orientation LuminaUtils::FlipOrientation(Orientation orientation) {
-    if (orientation == FACE_UP) return FACE_DOWN;
-    if (orientation == FACE_RIGHT) return FACE_LEFT;
-    if (orientation == FACE_DOWN) return FACE_UP;
-    if (orientation == FACE_LEFT) return FACE_RIGHT;
+    if (orientation == FACE_UP)
+        return FACE_DOWN;
+    if (orientation == FACE_RIGHT)
+        return FACE_LEFT;
+    if (orientation == FACE_DOWN)
+        return FACE_UP;
+    if (orientation == FACE_LEFT)
+        return FACE_RIGHT;
     return orientation;
 }
 
 bool LuminaUtils::IsFacingEachOther(Orientation player, Orientation other) {
-    if (player == FlipOrientation(other)) return true;
-    if (other == FACE_ALL) return true;
-    if (other == FACE_UD && (player == FACE_UP || player == FACE_DOWN)) return true;
-    if (other == FACE_LR && (player == FACE_RIGHT || player == FACE_LEFT)) return true;
+    if (player == FlipOrientation(other))
+        return true;
+    if (other == FACE_ALL)
+        return true;
+    if (other == FACE_UD && (player == FACE_UP || player == FACE_DOWN))
+        return true;
+    if (other == FACE_LR && (player == FACE_RIGHT || player == FACE_LEFT))
+        return true;
     return false;
 }
 
-const char* LuminaUtils::appendExtension(const char *filename, const char *extension) {
+const char *LuminaUtils::appendExtension(const char *filename,
+                                         const char *extension) {
     char buffer[256];
 
     snprintf(buffer, 256, "%s.%s", filename, extension);
 
-    const char* result = buffer;
+    const char *result = buffer;
 
     return result;
 }
 
 void LuminaUtils::LuminaDelay(int ms) {
-#if defined(PLATFORM_PSP) || defined(PLATFORM_DREAMCAST) || defined(PLATFORM_GAMECUBE) || defined(PLATFORM_PS2) || defined(PLATFORM_XBOX)
+#if defined(PLATFORM_PSP) || defined(PLATFORM_DREAMCAST) ||                    \
+    defined(PLATFORM_GAMECUBE) || defined(PLATFORM_PS2) ||                     \
+    defined(PLATFORM_XBOX)
     SDL_Delay(ms);
 #endif
 
@@ -60,7 +70,8 @@ void LuminaUtils::LuminaDelay(int ms) {
     for (int i = 0; i < cycles; i++) {
         SDL_Event event;
         if (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) exit(0);
+            if (event.type == SDL_QUIT)
+                exit(0);
         }
         SDL_Delay(delay);
     }
@@ -89,7 +100,7 @@ std::string LuminaUtils::osPath(const char *relpath) {
         size_t pos = macpath.rfind("Contents/MacOS");
         if (pos != std::string::npos) {
             path = macpath.substr(0, pos) + "Contents/Resources/" + file;
-            FILE* logFile = fopen("/tmp/lumina.log", "a");
+            FILE *logFile = fopen("/tmp/lumina.log", "a");
             fprintf(logFile, "execPath: %s\n", execPath);
             fprintf(logFile, "final path: %s\n", path.c_str());
             fclose(logFile);
@@ -103,15 +114,16 @@ std::string LuminaUtils::osPath(const char *relpath) {
     base = "cdrom0:";
     // base = "host:";
 #elif defined(PLATFORM_DREAMCAST)
-    //base = "/cd/";
-     base = "/rd/";
+    // base = "/cd/";
+    base = "/rd/";
 #elif defined(PLATFORM_ANDROID)
-     //base = std::string(SDL_AndroidGetInternalStoragePath()) + "/";
+    // base = std::string(SDL_AndroidGetInternalStoragePath()) + "/";
     base = "";
 #else
     if (base.empty()) {
-        char* sdl_base = SDL_GetBasePath();
+        char *sdl_base = SDL_GetBasePath();
         base = std::string(sdl_base);
+        SDL_free(sdl_base);
     }
 #endif
     path = (base + file);
@@ -120,8 +132,41 @@ std::string LuminaUtils::osPath(const char *relpath) {
 #endif
 }
 
+std::string LuminaUtils::osPathW(const char *relpath) {
+    std::string file = std::string(relpath);
+    std::string base = "";
+    std::string path;
+
+#if defined(PLATFORM_PC)
+    if (base.empty()) {
+        char *sdl_prefpath = SDL_GetPrefPath("MateriaResearch", "lumina");
+        // TODO Append with GameID
+        base = std::string(sdl_prefpath);
+        SDL_free(sdl_prefpath);
+    }
+#endif
+
+    path = (base + file);
+    return path;
+}
+
 int LuminaUtils::RandomInt(int min, int max) {
     srand(time(0));
     int rng = rand();
     return rng % (max - min + 1) + min;
+}
+
+std::string LuminaUtils::saveSlotPath(int slot) {
+    char slot_str[2];
+    char file_str[64];
+    char suffix_str[5];
+
+    snprintf(slot_str, 2, "%d", slot);
+    strncpy(file_str, "save", 4);
+    strncpy(suffix_str, ".lsav", 5);
+
+    strcat(file_str, slot_str);
+    strcat(file_str, suffix_str);
+
+    return std::string(file_str);
 }

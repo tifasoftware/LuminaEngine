@@ -136,34 +136,46 @@ void Menu::OnButtonA() {
     Button *selB = dynamic_cast<Button *>(panel->focusedElement());
 
     if (selB != nullptr) {
-        soundSystem->playSFX(SYSSND_UI_CLICK);
+        if (gps->activeMenu == MAIN_MENU || gps->activeMenu == PAUSE_MENU)
+            soundSystem->playSFX(SYSSND_UI_CLICK);
 
-        switch (gps->activeMenu) {
-        case MENU_LOAD_GAME: {
-            int slot = getSlotFromTag(selB);
+        if (selB->CompareTag("resume") == 0) {
+            gps->RequestSwitchState(WORLD);
+        } else if (selB->CompareTag("cancel") == 0) {
             gps->RequestStartMenu(gps->prevMenu);
-            break;
-        }
-        case MENU_SAVE_GAME: {
-            int slot = getSlotFromTag(selB);
-            gps->RequestStartMenu(gps->prevMenu);
-            break;
-        }
-        default:
-            if (selB->CompareTag("resume") == 0) {
-                gps->RequestSwitchState(WORLD);
-            } else if (selB->CompareTag("cancel") == 0) {
-                gps->RequestStartMenu(gps->prevMenu);
-            } else if (selB->CompareTag("save_game") == 0) {
-                gps->prevMenu = gps->activeMenu;
-                gps->RequestStartMenu(MENU_SAVE_GAME);
-            } else if (selB->CompareTag("load_game") == 0) {
-                gps->prevMenu = gps->activeMenu;
-                gps->RequestStartMenu(MENU_LOAD_GAME);
-            } else if (selB->CompareTag("quit") == 0) {
-                gps->RequestSwitchState(EXIT);
+        } else if (selB->CompareTag("save_game") == 0) {
+            gps->prevMenu = gps->activeMenu;
+            gps->RequestStartMenu(MENU_SAVE_GAME);
+        } else if (selB->CompareTag("load_game") == 0) {
+            gps->prevMenu = gps->activeMenu;
+            gps->RequestStartMenu(MENU_LOAD_GAME);
+        } else if (selB->CompareTag("quit") == 0) {
+            gps->RequestSwitchState(EXIT);
+        } else {
+            switch (gps->activeMenu) {
+            case MENU_LOAD_GAME: {
+                int slot = getSlotFromTag(selB);
+                if (gps->LoadFromFile(slot) == 0) {
+                    soundSystem->playSFX(SYSSND_UI_SAVELOAD);
+                    gps->RequestSwitchState(WORLD);
+                } else {
+                    soundSystem->playSFX(SYSSND_UI_ERROR);
+                }
+                break;
             }
-            break;
+            case MENU_SAVE_GAME: {
+                int slot = getSlotFromTag(selB);
+                if (gps->SaveToFile(slot) == 0) {
+                    soundSystem->playSFX(SYSSND_UI_SAVELOAD);
+                    gps->RequestStartMenu(gps->prevMenu);
+                } else {
+                    soundSystem->playSFX(SYSSND_UI_ERROR);
+                }
+                break;
+            }
+            default:
+                break;
+            }
         }
     }
 }

@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "common/types.h"
+#include "common/utils.h"
 #include "formats/lsav.h"
 
 GamePlayState::GamePlayState() {
@@ -46,7 +47,7 @@ int GamePlayState::LoadFromFile(const char *file) {
     LSAVLoader loader = LSAVLoader(file);
     LSAVHeader *lsav = loader.load();
 
-    if (!lsav)
+    if (!lsav || lsav == nullptr)
         return -1;
     if (strncmp(lsav->magic, "LSAV", 4) != 0)
         return -1;
@@ -108,4 +109,12 @@ void GamePlayState::RequestStartMenu(MenuClass mc) {
     }
     wantNewState = true;
     activeMenu = mc;
+}
+
+int GamePlayState::LoadFromFile(int slot) {
+    return LoadFromFile(LuminaUtils::saveSlotPath(slot).c_str());
+}
+
+int GamePlayState::SaveToFile(int slot) {
+    return SaveToFile(LuminaUtils::saveSlotPath(slot).c_str());
 }

@@ -109,6 +109,15 @@ void SoundSystem::playSFX(SystemSound sound) {
     case SYSSND_SYS_DIALOGUE:
         playSFX("sysdial.wav");
         break;
+    case SYSSND_UI_BACK:
+        playSFX("back.wav");
+        break;
+    case SYSSND_UI_ERROR:
+        playSFX("error.wav");
+        break;
+    case SYSSND_UI_SAVELOAD:
+        playSFX("success.wav");
+        break;
     default:
         break;
     }
