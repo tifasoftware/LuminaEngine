@@ -159,10 +159,14 @@ int LuminaUtils::RandomInt(int min, int max) {
 std::string LuminaUtils::saveSlotPath(int slot) {
     char slot_str[2];
     char file_str[64];
-    char suffix_str[5];
+    char suffix_str[6];
+
+    strncpy(slot_str, "", 2);
+    strncpy(file_str, "", 64);
+    strncpy(suffix_str, "", 6);
 
     snprintf(slot_str, 2, "%d", slot);
-    strncpy(file_str, "save", 4);
+    strncpy(file_str, "save", 64);
     strncpy(suffix_str, ".lsav", 5);
 
     strcat(file_str, slot_str);
