@@ -1,3 +1,4 @@
+#include <cstring>
 #include <platform/platform.h>
 #include <platform/universalsdl.h>
 #include <sound/soundsystem.h>
