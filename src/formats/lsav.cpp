@@ -24,7 +24,9 @@ LSAVHeader *LSAVLoader::load() {
 #ifdef PLATFORM_3DS
         svcBreak(USERBREAK_PANIC);
 #endif
+#ifdef PLATFORM_PC
         SDL_Log("Error opening file %s", LuminaUtils::osPathW(file).c_str());
+#endif
         return nullptr;
     }
     fread(lsav, sizeof(LSAVHeader), 1, in);

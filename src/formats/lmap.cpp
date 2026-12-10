@@ -1,8 +1,8 @@
 #include <formats/lmap.h>
 #include <iostream>
-#include <stdio.h>
 #include <platform/platform.h>
 #include <platform/universalsdl.h>
+#include <stdio.h>
 
 #ifdef PLATFORM_3DS
 #include "3ds.h"
@@ -10,27 +10,27 @@
 
 #include "common/utils.h"
 
-LMAPLoader::LMAPLoader(const char* file)
-{
-    this->file = file;
-}
+LMAPLoader::LMAPLoader(const char *file) { this->file = file; }
 
-LMAPHeader* LMAPLoader::load()
-{
-    LMAPHeader* lmap = (LMAPHeader*)malloc(sizeof(LMAPHeader));
-    if (!lmap) { return nullptr; }
+LMAPHeader *LMAPLoader::load() {
+    LMAPHeader *lmap = (LMAPHeader *)malloc(sizeof(LMAPHeader));
+    if (!lmap) {
+        return nullptr;
+    }
 
 #if defined(PLATFORM_ANDROID)
-    SDL_RWops* in = SDL_RWFromFile(LuminaUtils::osPath(file).c_str(),"r+b");
+    SDL_RWops *in = SDL_RWFromFile(LuminaUtils::osPath(file).c_str(), "r+b");
 #else
-    FILE* in = fopen(LuminaUtils::osPath(file).c_str(), "rb");
+    FILE *in = fopen(LuminaUtils::osPath(file).c_str(), "rb");
 #endif
     if (!in) {
         free(lmap);
 #ifdef PLATFORM_3DS
         svcBreak(USERBREAK_PANIC);
 #endif
+#ifdef PLATFORM_PC
         SDL_Log("Error opening file %s", LuminaUtils::osPath(file).c_str());
+#endif
         return nullptr;
     }
 
@@ -42,20 +42,18 @@ LMAPHeader* LMAPLoader::load()
     fclose(in);
 #endif
 
-#if defined(__BYTE_ORDER) && __BYTE_ORDER == __BIG_ENDIAN || \
-defined(__BIG_ENDIAN__) || \
-defined(__ARMEB__) || \
-defined(__THUMBEB__) || \
-defined(__AARCH64EB__) || \
-defined(_MIBSEB) || defined(__MIBSEB) || defined(__MIBSEB__)
-    //printf("This is a  BE arch\n");
+#if defined(__BYTE_ORDER) && __BYTE_ORDER == __BIG_ENDIAN ||                   \
+    defined(__BIG_ENDIAN__) || defined(__ARMEB__) || defined(__THUMBEB__) ||   \
+    defined(__AARCH64EB__) || defined(_MIBSEB) || defined(__MIBSEB) ||         \
+    defined(__MIBSEB__)
+    // printf("This is a  BE arch\n");
     convertEndianess(lmap);
 #endif
 
     return lmap;
 }
 
-void LMAPLoader::convertEndianess(LMAPHeader* lmap) {
+void LMAPLoader::convertEndianess(LMAPHeader *lmap) {
     lmap->version = __builtin_bswap16(lmap->version);
     lmap->width = __builtin_bswap16(lmap->width);
     lmap->height = __builtin_bswap16(lmap->height);
@@ -72,7 +70,9 @@ void LMAPLoader::convertEndianess(LMAPHeader* lmap) {
     }
 
     for (int i = 0; i < 16; i++) {
-        lmap->spawnpoints[i].location.x = __builtin_bswap16(lmap->spawnpoints[i].location.x);
-        lmap->spawnpoints[i].location.y = __builtin_bswap16(lmap->spawnpoints[i].location.y);
+        lmap->spawnpoints[i].location.x =
+            __builtin_bswap16(lmap->spawnpoints[i].location.x);
+        lmap->spawnpoints[i].location.y =
+            __builtin_bswap16(lmap->spawnpoints[i].location.y);
     }
 }
