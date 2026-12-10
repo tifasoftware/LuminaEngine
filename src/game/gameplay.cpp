@@ -108,7 +108,8 @@ GamePlay::GamePlay() {
         MenuStart();
     }
 #else
-
+    gps->activeMenu = MAIN_MENU;
+    MenuStart();
 #endif
 }
 
