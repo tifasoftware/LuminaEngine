@@ -7,6 +7,12 @@
 #include "common/utils.h"
 #include "formats/lsav.h"
 
+#include <platform/platform.h>
+
+#ifdef PLATFORM_PSP
+#include <platform/psp/savedata.h>
+#endif
+
 GamePlayState::GamePlayState() {
     overlay = nullptr;
 
@@ -49,6 +55,15 @@ int GamePlayState::LoadFromFile(const char *file) {
 
     if (!lsav || lsav == nullptr)
         return -1;
+
+    int r = LoadFromLSAV(lsav);
+
+    delete lsav;
+
+    return r;
+}
+
+int GamePlayState::LoadFromLSAV(LSAVHeader *lsav) {
     if (strncmp(lsav->magic, "LSAV", 4) != 0)
         return -1;
     if (strncmp(lsav->gameID, LUMINA_ENGINE_DEMO_ID, 255) != 0)
@@ -67,8 +82,6 @@ int GamePlayState::LoadFromFile(const char *file) {
     introShown = true;
     wantNewState = true;
 
-    delete lsav;
-
     return 0;
 }
 
@@ -80,6 +93,14 @@ int GamePlayState::SaveToFile(const char *file) {
         return -1;
     }
 
+    SaveToLSAV(lsav);
+
+    writer.write(lsav);
+    free(lsav);
+    return 0;
+}
+
+void GamePlayState::SaveToLSAV(LSAVHeader *lsav) {
     strncpy(lsav->magic, "LSAV", 4);
     strncpy(lsav->gameID, LUMINA_ENGINE_DEMO_ID, 255);
 
@@ -90,10 +111,6 @@ int GamePlayState::SaveToFile(const char *file) {
 
     strncpy(lsav->currMap, mapName, 63);
     strncpy(lsav->music, music, 63);
-
-    writer.write(lsav);
-    free(lsav);
-    return 0;
 }
 
 void GamePlayState::RequestChangeMusic(const char *newMusic) {
@@ -112,11 +129,33 @@ void GamePlayState::RequestStartMenu(MenuClass mc) {
 }
 
 int GamePlayState::LoadFromFile(int slot) {
+#ifdef PLATFORM_PSP
+    LSAVHeader *lsav = (LSAVHeader *)malloc(sizeof(LSAVHeader));
+    int r = LuminaPSPSave::LoadFromMS(lsav);
+
+    if (r == 0) {
+        r = LoadFromLSAV(lsav);
+    }
+
+    delete lsav;
+
+    return r;
+#else
     return LoadFromFile(LuminaUtils::saveSlotPath(slot).c_str());
+#endif
 }
 
 int GamePlayState::SaveToFile(int slot) {
+#ifdef PLATFORM_PSP
+    LSAVHeader *lsav = (LSAVHeader *)malloc(sizeof(LSAVHeader));
+    SaveToLSAV(lsav);
+
+    delete lsav;
+
+    return LuminaPSPSave::SaveToMS(lsav);
+#else
     return SaveToFile(LuminaUtils::saveSlotPath(slot).c_str());
+#endif
 }
 
 void GamePlayState::ResetGame() {

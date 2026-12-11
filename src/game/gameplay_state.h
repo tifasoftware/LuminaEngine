@@ -2,6 +2,7 @@
 #include "../vgui/overlays/overlay.h"
 #include "common/types.h"
 #include "entities/party.h"
+#include <formats/lsav.h>
 
 class GamePlayState {
   public:
@@ -35,6 +36,10 @@ class GamePlayState {
     int LoadFromFile(int slot);
     int SaveToFile(const char *file);
     int SaveToFile(int slot);
+
+    int LoadFromLSAV(LSAVHeader *lsav);
+    void SaveToLSAV(LSAVHeader *lsav);
+
     void ResetGame();
     void InitGame();
 

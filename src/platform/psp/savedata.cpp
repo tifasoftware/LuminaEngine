@@ -1,9 +1,15 @@
+#include <cstddef>
 #include <platform/platform.h>
 
 #ifdef PLATFORM_PSP
+#include <cstring>
+#include <formats/lsav.h>
 #include <platform/psp/savedata.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-LuminaPSPSave::ShowPSPUtility(int mode) {
+int LuminaPSPSave::ShowPSPUtility(PspUtilitySavedataMode mode,
+                                  LSAVHeader *lsav) {
     SceUtilitySavedataParam *savedata = new SceUtilitySavedataParam();
     PspUtilitySavedataListSaveNewData newData;
 
@@ -26,7 +32,7 @@ LuminaPSPSave::ShowPSPUtility(int mode) {
     savedata->focus = PSP_UTILITY_SAVEDATA_FOCUS_LATEST;
 
 #if defined(_PSP_FW_VERSION) && _PSP_FW_VERSION >= 200
-    strncpy(savedata->key, key, sizeof(savedata->key));
+    strncpy(savedata->key, LuminaPSPEncKey, sizeof(savedata->key));
 #endif
 
     strcpy(savedata->gameName, "LuminaEngine");
@@ -36,16 +42,19 @@ LuminaPSPSave::ShowPSPUtility(int mode) {
 
     strcpy(savedata->fileName, "SLOT0.LSAV");
 
+    int DATABUFLEN = sizeof(*lsav);
     savedata->dataBuf = malloc(DATABUFLEN);
-    savedata->dataBufSize = DATABUFFLEN;
-    savedata->dataSize = DATABUFFLEN;
+    savedata->dataBufSize = DATABUFLEN;
+    savedata->dataSize = DATABUFLEN;
 
     if (mode == PSP_UTILITY_SAVEDATA_LISTSAVE) {
-        // LSAV WRITER HERE
 
-        strcpy(saveData->sfoParam.title, "Lumina Engine");
-        strcpy(saveData->sfoParam.savedataTitle, "Slot 0");
-        strcpy(saveData->sfoParam.detail, "yo mamas house");
+        memset(savedata->dataBuf, 0, DATABUFLEN);
+        memcpy(savedata->dataBuf, lsav, DATABUFLEN);
+
+        strcpy(savedata->sfoParam.title, "Lumina Engine");
+        strcpy(savedata->sfoParam.savedataTitle, "Slot 0");
+        strcpy(savedata->sfoParam.detail, "yo mamas house");
         savedata->sfoParam.parentalLevel = 1;
 
         // No icon1
@@ -53,14 +62,23 @@ LuminaPSPSave::ShowPSPUtility(int mode) {
         savedata->icon1FileData.bufSize = 0;
         savedata->icon1FileData.size = 0;
 
-        savedata->pic1FileData.buf =
-            pic1; // We need to figure out how to load this;
+        /*
+        savedata->pic1FileData.buf = pic1;
         savedata->pic1FileData.bufSize = size_pic1;
         savedata->pic1FileData.size = size_pic1;
 
         savedata->icon0FileData.buf = icon0;
         savedata->icon0FileData.bufSize = size_icon0;
         savedata->icon0FileData.size = size_icon0;
+        */
+
+        savedata->pic1FileData.buf = NULL;
+        savedata->pic1FileData.bufSize = 0;
+        savedata->pic1FileData.size = 0;
+
+        savedata->icon0FileData.buf = NULL;
+        savedata->icon0FileData.bufSize = 0;
+        savedata->icon0FileData.size = 0;
 
         // No snd0
         savedata->snd0FileData.buf = NULL;
@@ -76,18 +94,44 @@ LuminaPSPSave::ShowPSPUtility(int mode) {
             PSP_UTILITY_SAVEDATA_FOCUS_FIRSTEMPTY; // If saving, set inital
                                                    // focus to the first empty
                                                    // slot
-    } else
-        (mode == PSP_UTILITY_SAVEDATA_LISTLOAD) {
-            // LSAV READER HERE
+    }
+
+    sceUtilitySavedataInitStart(savedata);
+
+    bool running = true;
+
+    while (running) {
+        switch (sceUtilitySavedataGetStatus()) {
+        case PSP_UTILITY_DIALOG_VISIBLE:
+            sceUtilitySavedataUpdate(1);
+            break;
+
+        case PSP_UTILITY_DIALOG_QUIT:
+            sceUtilitySavedataShutdownStart();
+            break;
+        case PSP_UTILITY_DIALOG_FINISHED:
+            if (mode == PSP_UTILITY_SAVEDATA_LISTLOAD) {
+                memset(lsav, 0, DATABUFLEN);
+                memcpy(lsav, savedata->dataBuf, DATABUFLEN);
+            }
+            break;
+        case PSP_UTILITY_DIALOG_NONE:
+            running = false;
         }
+
+        sceDisplayWaitVblankStart();
+    }
+
+    delete savedata;
+    return 0;
 }
 
-LuminaPSPSave::SaveToMS() {
-    return ShowPSPUtility(PSP_UTILITY_SAVEDATA_LISTSAVE);
+int LuminaPSPSave::SaveToMS(LSAVHeader *lsav) {
+    return ShowPSPUtility(PSP_UTILITY_SAVEDATA_LISTSAVE, lsav);
 }
 
-LuminaPSPSave::LoadFromMS() {
-    return ShowPSPUtility(PSP_UTILITY_SAVEDATA_LISTLOAD);
+int LuminaPSPSave::LoadFromMS(LSAVHeader *lsav) {
+    return ShowPSPUtility(PSP_UTILITY_SAVEDATA_LISTLOAD, lsav);
 }
 
 #endif

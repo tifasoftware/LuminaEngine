@@ -3,6 +3,7 @@
 
 #ifdef PLATFORM_PSP
 
+#include <formats/lsav.h>
 #include <pspdisplay.h>
 #include <psptypes.h>
 #include <pspuser.h>
@@ -13,11 +14,11 @@ static const char LuminaPSPEncKey[] =
 
 class LuminaPSPSave {
   public:
-    static int SaveToMS();
-    static int LoadFromMS();
+    static int SaveToMS(LSAVHeader *lsav);
+    static int LoadFromMS(LSAVHeader *lsav);
 
   private:
-    static int ShowPSPUtility(int mode);
+    static int ShowPSPUtility(PspUtilitySavedataMode mode, LSAVHeader *lsav);
 };
 
 #endif

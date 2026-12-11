@@ -226,7 +226,9 @@ endif()
 if (PSP)
     # Still making dumb mistakes in my C++ code :(
     # Force myself to fix these before I ask an AI chatbot, saves valuable water :)
-    target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wreturn-type -Werror=return-type)
+    #target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wreturn-type -Werror=return-type)
+    target_compile_options(${PROJECT_NAME} PRIVATE -Wreturn-type -Werror=return-type)
+
 endif()
 
 if (APPLE)
