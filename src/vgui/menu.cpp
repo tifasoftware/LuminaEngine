@@ -1,6 +1,7 @@
 #include "menu.h"
 #include "common/types.h"
 #include "sound/soundsystem.h"
+#include <common/utils.h>
 
 Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
     : SecondaryActivity(r, snd, gps) {
@@ -77,6 +78,14 @@ Menu::Menu(MenuClass mc, Renderer *r, SoundSystem *snd, GamePlayState *gps)
         b5->addUpperElement(b4);
 
         bc->addUpperElement(b5);
+
+        if (mc == MENU_LOAD_GAME){
+            if (!LuminaUtils::saveSlotExists(1)) b1->SetText("<i>Empty</>");
+            if (!LuminaUtils::saveSlotExists(2)) b2->SetText("<i>Empty</>");
+            if (!LuminaUtils::saveSlotExists(3)) b3->SetText("<i>Empty</>");
+            if (!LuminaUtils::saveSlotExists(4)) b4->SetText("<i>Empty</>");
+            if (!LuminaUtils::saveSlotExists(5)) b5->SetText("<i>Empty</>");
+        }
 
         panel->addElement(b1, 4, 4);
         panel->addElement(b2, 4, 24);

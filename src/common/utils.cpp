@@ -88,6 +88,10 @@ void LuminaUtils::LuminaDelay(int ms) {
 
 std::string LuminaUtils::osPath(const char *relpath) {
     std::string file = std::string(relpath);
+    return osPath(file);
+}
+
+std::string LuminaUtils::osPath(std::string file) {
     std::string base = "";
     std::string path;
 
@@ -134,6 +138,10 @@ std::string LuminaUtils::osPath(const char *relpath) {
 
 std::string LuminaUtils::osPathW(const char *relpath) {
     std::string file = std::string(relpath);
+    return osPathW(file);
+}
+
+std::string LuminaUtils::osPathW(std::string file) {
     std::string base = "";
     std::string path;
 
@@ -173,4 +181,13 @@ std::string LuminaUtils::saveSlotPath(int slot) {
     strcat(file_str, suffix_str);
 
     return std::string(file_str);
+}
+
+bool LuminaUtils::fileExists(const char *path) {
+    if (access(path, F_OK) == 0) return true;
+    return false;
+}
+
+bool LuminaUtils::saveSlotExists(int slot) {
+    return fileExists(osPathW(saveSlotPath(slot)).c_str());
 }

@@ -11,7 +11,12 @@ class LuminaUtils {
     static void LuminaDelay(int ms);
     static std::string osPath(const char *relpath);
     static std::string osPathW(const char *relpath);
+    static std::string osPath(std::string file);
+    static std::string osPathW(std::string file);
     static std::string saveSlotPath(int slot);
+
+    static bool fileExists(const char *path);
+    static bool saveSlotExists(int slot);
 
     static int RandomInt(int min, int max);
 };
