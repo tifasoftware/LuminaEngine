@@ -33,13 +33,13 @@ class Panel
     int w = 0;
     int h = 0;
 
-    int bg_r = 86;
+    int bg_r = 104;
     int bg_g = 32;
-    int bg_b = 81;
+    int bg_b = 32;
 
-    int fg_r = 200;
-    int fg_g = 200;
-    int fg_b = 200;
+    int fg_r = 112;
+    int fg_g = 198;
+    int fg_b = 97;
 
     UIElement* elements[MAX_ELEMENTS];
     int elementCount = 0;

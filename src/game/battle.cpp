@@ -44,7 +44,9 @@ Battle::Battle(Renderer *r, SoundSystem *snd, GamePlayState *gps)
     btnItems->addLowerElement(btnF);
     btnF->addUpperElement(btnItems);
 
-    monster = new Monster(LuminaUtils::RandomInt(0, 2));
+    //monster = new Monster(LuminaUtils::RandomInt(0, 2));
+
+    monster = new Monster(0);
     monster->LoadMonsterSprite(renderer);
     monster->Move(renderer->GetWidth() / 2 - 64,
                   renderer->GetHeight() / 2 - 128);

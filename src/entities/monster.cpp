@@ -31,8 +31,8 @@ Monster::Monster(int type) {
         monsterName = "Tree Mafia";
         textureFile = "treemafia.png";
         actionTitle = "Hit";
-        health = 1000;
-        difficulty = 10;
+        health = 200;
+        difficulty = 1;
         break;
     }
 

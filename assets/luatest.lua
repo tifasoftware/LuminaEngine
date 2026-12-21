@@ -1,19 +1,18 @@
 function onCall()
     luminaPic = lumina.loadTexture("lumina_dialog.png")
     entityPic = lumina.loadTexture("enph.png")
-    entityName = "Test Entity"
+    entityName = "Christmas Present"
 
-    lumina.say("What do you want to try out?", entityName, entityPic)
-    answer = lumina.ask("What do you want to try out?", "Lumina", luminaPic, "LTL Text", "Cinematic", "Battle", "Nothing")
+    lumina.say("Merry Christmas! Whatcha wanna do?", entityName, entityPic)
+    answer = lumina.ask("Whatcha wanna do?", "Lumina", luminaPic, "What's inside?", "Fight X-mas Tree Mafia", "Drink hot cocoa")
 
     if answer == 1 then
-        lumina.say("Regular <b>Bold</> <i>Italic</>", entityName, entityPic)
+        lumina.say("I don't know. How about you <b>open me</> to <i>find out.</>", entityName, entityPic)
     elseif answer == 2 then
-        lumina.say("Not here yet!", entityName, entityPic)
-    elseif answer == 3 then
         lumina.startBattle()
-    elseif answer == 4 then
-        lumina.say("umm... okay.", entityName, entityPic)
+    elseif answer == 3 then
+      lumina.MessageBox("You take a sip of hot chocolate.")
+      lumina.say("<i>Mmmmmm!</> Delicious!", "Lumina", luminaPic)
     end
 
     lumina.unloadTexture(luminaPic)
